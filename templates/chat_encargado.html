@@ -48,7 +48,7 @@
         
         <div class="chat-mensajes" id="mensajes">
     {% for mensaje in mensajes %}
-    <div class="mensaje {% if mensaje.es_encargado %}recibido{% else %}enviado{% endif %}" data-id="{{ mensaje.id }}">
+    <div class="mensaje {% if mensaje.es_encargado %}enviado{% else %}recibido{% endif %}" data-id="{{ mensaje.id }}">
         <div class="mensaje-contenido">
             {% if mensaje.mensaje %}
             <p>{{ mensaje.mensaje }}</p>
@@ -58,7 +58,7 @@
                 {% set extension = mensaje.archivo.split('.')[-1].lower() %}
                 {% if extension in ['png', 'jpg', 'jpeg', 'gif'] %}
                     <div class="archivo-adjunto">
-                        <a href="{{ url_for('uploaded_file', filename=mensaje.archivo) }}" target="_blank">
+                        <a href="{{ url_for('descargar_archivo', filename=mensaje.archivo) }}" target="_blank">
                             <img src="{{ url_for('static', filename='uploads/' + mensaje.archivo) }}" 
                                  alt="Imagen" style="max-width: 200px; border-radius: 8px; margin-top: 8px;">
                         </a>
@@ -66,7 +66,7 @@
                 {% else %}
                     {% set icono = '📄' if extension == 'pdf' else '📦' %}
                     <div class="archivo-adjunto" style="margin-top: 8px;">
-                        <a href="{{ url_for('uploaded_file', filename=mensaje.archivo) }}" download
+                        <a href="{{ url_for('descargar_archivo', filename=mensaje.archivo) }}"
                            style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(0,0,0,0.05); border-radius: 6px; text-decoration: none; color: inherit;">
                             <span style="font-size: 20px;">{{ icono }}</span>
                             <span style="font-size: 13px;">{{ mensaje.archivo }}</span>

@@ -258,14 +258,25 @@ def cerrar_atencion(atencion_id):
     
     return jsonify({'status': 'ok'})
 
-# ===== DESCARGAR ARCHIVOS ===== (NUEVA RUTA)
+# ===== DESCARGAR ARCHIVOS =====
 
 @app.route('/uploads/<filename>')
 def uploaded_file(filename):
-    """Permite descargar/visualizar archivos subidos"""
+    """Permite visualizar archivos subidos"""
     if 'usuario_id' not in session:
         return redirect(url_for('login'))
     return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+
+@app.route('/descargar/<filename>')
+def descargar_archivo(filename):
+    """Fuerza la descarga de archivos al dispositivo local"""
+    if 'usuario_id' not in session:
+        return redirect(url_for('login'))
+    return send_from_directory(
+        app.config['UPLOAD_FOLDER'], 
+        filename, 
+        as_attachment=True
+    )
 
 # ===== HISTORIAL =====
 

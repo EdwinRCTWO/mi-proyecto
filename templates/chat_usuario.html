@@ -27,15 +27,15 @@
                 {% set extension = mensaje.archivo.split('.')[-1].lower() %}
                 {% if extension in ['png', 'jpg', 'jpeg', 'gif'] %}
                     <div class="archivo-adjunto">
-                        <a href="/uploads/{{ mensaje.archivo }}" target="_blank">
-                            <img src="/static/uploads/{{ mensaje.archivo }}" 
+                        <a href="{{ url_for('descargar_archivo', filename=mensaje.archivo) }}" target="_blank">
+                            <img src="{{ url_for('static', filename='uploads/' + mensaje.archivo) }}" 
                                  alt="Imagen" style="max-width: 200px; border-radius: 8px; margin-top: 8px;">
                         </a>
                     </div>
                 {% else %}
                     {% set icono = '📄' if extension == 'pdf' else '📦' %}
                     <div class="archivo-adjunto" style="margin-top: 8px;">
-                        <a href="/uploads/{{ mensaje.archivo }}" download 
+                        <a href="{{ url_for('descargar_archivo', filename=mensaje.archivo) }}"
                            style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(0,0,0,0.05); border-radius: 6px; text-decoration: none; color: inherit;">
                             <span style="font-size: 20px;">{{ icono }}</span>
                             <span style="font-size: 13px;">{{ mensaje.archivo }}</span>
