@@ -234,18 +234,23 @@ def obtener_mensajes(atencion_id):
     
     ultimo_id = request.args.get('ultimo_id', 0, type=int)
     
+    atencion = Atencion.query.get_or_404(atencion_id)
+    
     mensajes = Mensaje.query.filter(
         Mensaje.atencion_id == atencion_id,
         Mensaje.id > ultimo_id
     ).order_by(Mensaje.id.asc()).all()
     
-    return jsonify([{
-        'id': m.id,
-        'mensaje': m.mensaje,
-        'archivo': m.archivo,
-        'fecha': m.fecha.strftime('%H:%M'),
-        'es_encargado': m.es_encargado
-    } for m in mensajes])
+    return jsonify({
+        'estado': atencion.estado,
+        'mensajes': [{
+            'id': m.id,
+            'mensaje': m.mensaje,
+            'archivo': m.archivo,
+            'fecha': m.fecha.strftime('%H:%M'),
+            'es_encargado': m.es_encargado
+        } for m in mensajes]
+    })
 
 @app.route('/api/cerrar-atencion/<int:atencion_id>', methods=['POST'])
 def cerrar_atencion(atencion_id):

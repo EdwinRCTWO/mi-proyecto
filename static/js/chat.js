@@ -1,12 +1,14 @@
 let ultimoId = 0;
 let atencionId = null;
+let intervaloMensajes = null;
+let atencionCerrada = false;
 
 function initChat(id, ultimo) {
     atencionId = id;   
     ultimoId = ultimo;
     if (atencionId) {
         obtenerMensajes();
-        setInterval(obtenerMensajes, 3000);
+        intervaloMensajes = setInterval(obtenerMensajes, 3000);
     }
 }
 
@@ -40,7 +42,9 @@ function enviarMensaje() {
         .then(data => {
             if (data.atencion_id && !atencionId) {
                 atencionId = data.atencion_id;
-                setInterval(obtenerMensajes, 3000);
+                if (!intervaloMensajes) {
+                    intervaloMensajes = setInterval(obtenerMensajes, 3000);
+                }
             }
             agregarMensaje(data, true);
             input.value = '';
@@ -61,7 +65,9 @@ function enviarMensaje() {
         .then(data => {
             if (data.atencion_id && !atencionId) {
                 atencionId = data.atencion_id;
-                setInterval(obtenerMensajes, 3000);
+                if (!intervaloMensajes) {
+                    intervaloMensajes = setInterval(obtenerMensajes, 3000);
+                }
             }
             agregarMensaje(data, true);
             input.value = '';
@@ -71,14 +77,48 @@ function enviarMensaje() {
 }
 
 function obtenerMensajes() {
-    if (!atencionId) return;
+    if (!atencionId || atencionCerrada) return;
 
     fetch(`/api/obtener-mensajes/${atencionId}?ultimo_id=${ultimoId}`)
         .then(res => res.json())
         .then(data => {
-            data.forEach(m => agregarMensaje(m, false));
+            if (data.estado === 'cerrada') {
+                mostrarAtencionCerrada();
+                return;
+            }
+            if (data.mensajes) {
+                data.mensajes.forEach(m => agregarMensaje(m, false));
+            }
         })
         .catch(e => console.error('Error al obtener mensajes:', e));
+}
+
+function mostrarAtencionCerrada() {
+    atencionCerrada = true;
+    if (intervaloMensajes) {
+        clearInterval(intervaloMensajes);
+        intervaloMensajes = null;
+    }
+    
+    const inputContainer = document.querySelector('.chat-input');
+    if (inputContainer) {
+        inputContainer.innerHTML = `
+            <div style="text-align: center; padding: 20px; color: #666; width: 100%;">
+                <p style="font-size: 16px; margin-bottom: 15px;">Esta atencion ha sido cerrada.</p>
+                <a href="/" style="display: inline-block; padding: 10px 20px; background: #000; color: #fff; text-decoration: none; border-radius: 8px;">Iniciar nueva conversacion</a>
+            </div>
+        `;
+    }
+    
+    const cont = document.getElementById('mensajes');
+    if (cont) {
+        const aviso = document.createElement('div');
+        aviso.className = 'mensaje-sistema';
+        aviso.style.cssText = 'text-align: center; padding: 15px; color: #666; background: #f5f5f5; border-radius: 8px; margin: 10px 0;';
+        aviso.innerHTML = '<strong>Atencion cerrada</strong><br>El encargado ha finalizado esta conversacion.';
+        cont.appendChild(aviso);
+        cont.scrollTop = cont.scrollHeight;
+    }
 }
 
 function agregarMensaje(mensaje, esMensajePropio) {
