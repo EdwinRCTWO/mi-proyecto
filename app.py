@@ -46,7 +46,7 @@ with app.app_context():
 @app.route('/')
 def index():
     if 'usuario_id' in session:
-        usuario = Usuario.query.get(session['usuario_id'])
+        usuario = db.session.get(Usuario, session['usuario_id'])
         if usuario.es_encargado:
             return redirect(url_for('panel_encargado'))
         else:
