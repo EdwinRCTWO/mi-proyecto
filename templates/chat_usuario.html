@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Chat Usuario - INNOVA{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+    <div class="chat-header">
+        <h3>Soporte INNOVA</h3>
+        <a href="{{ url_for('logout') }}" style="font-size: 14px; color: #666;">Salir</a>
+    </div>
+
+    <div class="chat-mensajes" id="mensajes">
+    {% if not mensajes %}
+    <div style="text-align: center; color: #999; padding: 40px;">
+        <p>👋 ¡Hola! Escribe tu mensaje y un encargado te atenderá pronto.</p>
+    </div>
+    {% endif %}
+    
+    {% for mensaje in mensajes %}
+    <div class="mensaje {% if mensaje.es_encargado %}recibido{% else %}enviado{% endif %}" data-id="{{ mensaje.id }}">
+        <div class="mensaje-contenido">
+            {% if mensaje.mensaje %}
+            <p>{{ mensaje.mensaje }}</p>
+            {% endif %}
+            
+            {% if mensaje.archivo %}
+                {% set extension = mensaje.archivo.split('.')[-1].lower() %}
+                {% if extension in ['png', 'jpg', 'jpeg', 'gif'] %}
+                    <div class="archivo-adjunto">
+                        <a href="/uploads/{{ mensaje.archivo }}" target="_blank">
+                            <img src="/static/uploads/{{ mensaje.archivo }}" 
+                                 alt="Imagen" style="max-width: 200px; border-radius: 8px; margin-top: 8px;">
+                        </a>
+                    </div>
+                {% else %}
+                    {% set icono = '📄' if extension == 'pdf' else '📦' %}
+                    <div class="archivo-adjunto" style="margin-top: 8px;">
+                        <a href="/uploads/{{ mensaje.archivo }}" download 
+                           style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(0,0,0,0.05); border-radius: 6px; text-decoration: none; color: inherit;">
+                            <span style="font-size: 20px;">{{ icono }}</span>
+                            <span style="font-size: 13px;">{{ mensaje.archivo }}</span>
+                        </a>
+                    </div>
+                {% endif %}
+            {% endif %}
+            
+            <span class="hora">{{ mensaje.fecha.strftime('%H:%M') }}</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+    <div class="chat-input">
+    <div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
+        <div id="preview-archivo" style="display: none; font-size: 12px; color: #666; padding: 4px 8px; background: #f0f0f0; border-radius: 4px;"></div>
+        <div style="display: flex; gap: 10px;">
+            <input type="text" id="input-mensaje" placeholder="Escribe tu mensaje..." 
+                   onkeypress="if(event.key==='Enter' && !event.shiftKey) { event.preventDefault(); enviarMensaje(); }"
+                   style="flex: 1;">
+            <label for="input-archivo" style="cursor: pointer; padding: 12px; background: #f5f5f5; border-radius: 20px; display: flex; align-items: center; justify-content: center; border: 1px solid #e0e0e0;">
+                <span style="font-size: 18px;">📎</span>
+            </label>
+            <input type="file" id="input-archivo" accept=".png,.jpg,.jpeg,.gif,.pdf,.zip" 
+                   onchange="previsualizarArchivo()" style="display: none;">
+            <button onclick="enviarMensaje()">Enviar</button>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>const soyEncargado = false;</script>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+<script>
+    initChat({{ atencion.id if atencion else 'null' }}, {{ mensajes[-1].id if mensajes else 0 }});
+</script>
+{% endblock %}
